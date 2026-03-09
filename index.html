@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重度哮喘生物制剂决策工具 - 四川大学华西医院中西医结合慢性咳嗽与哮喘专病</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .form-group select,
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+        }
+
+        .result h3 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-item h4 {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result-item p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .result-item ul {
+            padding-left: 20px;
+            color: #555;
+        }
+
+        .result-item li {
+            margin-bottom: 5px;
+        }
+
+        .recommendation-primary {
+            border-left: 5px solid #28a745;
+        }
+
+        .recommendation-secondary {
+            border-left: 5px solid #ffc107;
+        }
+
+        .recommendation-avoid {
+            border-left: 5px solid #dc3545;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🫁 重度哮喘生物制剂决策工具</h1>
+            <p>四川大学华西医院中西医结合慢性咳嗽与哮喘专病 | 基于CHEST指南的临床决策支持系统</p>
+        </div>
+
+        <div class="content">
+            <form id="decisionForm">
+                <div class="form-section">
+                    <h2>患者基本信息</h2>
+                    <div class="form-group">
+                        <label for="eosinophils">外周血嗜酸性粒细胞 (cells/μL)</label>
+                        <input type="number" id="eosinophils" name="eosinophils" placeholder="例如: 300" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="fev1">FEV1 预测值百分比 (%)</label>
+                        <input type="number" id="fev1" name="fev1" placeholder="例如: 65" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="exacerbations">过去12个月重度急性发作次数</label>
+                        <input type="number" id="exacerbations" name="exacerbations" placeholder="例如: 2" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="oralSteroidUse">是否需要口服糖皮质激素维持治疗？</label>
+                        <select id="oralSteroidUse" name="oralSteroidUse">
+                            <option value="">请选择</option>
+                            <option value="yes">是</option>
+                            <option value="no">否</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>表型特征</h2>
+                    <div class="form-group">
+                        <label>共病情况</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="comorbidities" value="allergicRhinitis">
+                                <span>过敏性鼻炎</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="comorbidities" value="chronicRhinosinusitis">
+                                <span>慢性鼻窦炎</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="comorbidities" value="nasalPolyps">
+                                <span>鼻息肉</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="comorbidities" value="eczema">
+                                <span>特应性皮炎</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="comorbidities" value="foodAllergy">
+                                <span>食物过敏</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>实验室检查</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="labResults" value="highIgE">
+                                <span>总IgE升高 (>100 IU/mL)</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="labResults" value="feNOelevated">
+                                <span>FeNO升高 (>35 ppb)</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="labResults" value="peripheralEosinophilsHigh">
+                                <span>外周血嗜酸性粒细胞升高 (>300/μL)</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="labResults" value="sputumEosinophilsHigh">
+                                <span>痰嗜酸性粒细胞升高 (>3%)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>既往生物制剂使用史</label>
+                        <select id="priorBiologics" name="priorBiologics">
+                            <option value="">请选择</option>
+                            <option value="none">未使用过生物制剂</option>
+                            <option value="omalizumab">奥马珠单抗</option>
+                            <option value="mepolizumab">美泊利单抗</option>
+                            <option value="reslizumab">瑞利珠单抗</option>
+                            <option value="benralizumab">本瑞利珠单抗</option>
+                            <option value="dupilumab">度普利尤单抗</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>患者偏好</h2>
+                    <div class="form-group">
+                        <label for="injectionPreference">给药方式偏好</label>
+                        <select id="injectionPreference" name="injectionPreference">
+                            <option value="">请选择</option>
+                            <option value="monthly">每月一次</option>
+                            <option value="every2months">每2个月一次</option>
+                            <option value="every4months">每4个月一次</option>
+                            <option value="any">无偏好</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="administrationPreference">给药途径偏好</label>
+                        <select id="administrationPreference" name="administrationPreference">
+                            <option value="">请选择</option>
+                            <option value="subcutaneous">皮下注射（可在家自行注射）</option>
+                            <option value="intravenous">静脉注射（需要医院进行）</option>
+                            <option value="any">无偏好</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🔍 生成决策建议</button>
+                <button type="button" class="btn btn-reset" onclick="resetForm()">🔄 重置表单</button>
+            </form>
+
+            <div id="result" class="result">
+                <h3>📋 决策建议</h3>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生物制剂数据库
+        const biologics = {
+            omalizumab: {
+                name: "奥马珠单抗 (Omalizumab)",
+                chineseName: "奥马珠单抗",
+                mechanism: "抗IgE单克隆抗体",
+                target: "总IgE",
+                indication: "≥6岁中重度过敏性哮喘",
+                dosing: "皮下注射，每2-4周一次",
+                administration: "皮下注射",
+                scoring: {
+                    eosinophils: 3, // 对嗜酸性粒细胞增高的效果一般
+                    highIgE: 10,    // 对高IgE患者效果好
+                    allergicRhinitis: 8,
+                    chronicRhinosinusitis: 6,
+                    nasalPolyps: 5,
+                    eczema: 7,
+                    foodAllergy: 6,
+                    oralSteroid: 5,
+                    exacerbations: 6,
+                    feNO: 7
+                }
+            },
+            mepolizumab: {
+                name: "美泊利单抗 (Mepolizumab)",
+                chineseName: "美泊利单抗",
+                mechanism: "抗IL-5单克隆抗体",
+                target: "IL-5",
+                indication: "≥12岁嗜酸性粒细胞性重度哮喘",
+                dosing: "皮下注射，每4周一次",
+                administration: "皮下注射",
+                scoring: {
+                    eosinophils: 10, // 对嗜酸性粒细胞增高的效果好
+                    highIgE: 3,
+                    allergicRhinitis: 4,
+                    chronicRhinosinusitis: 7,
+                    nasalPolyps: 8,
+                    eczema: 3,
+                    foodAllergy: 3,
+                    oralSteroid: 9, // 对口服激素依赖效果好
+                    exacerbations: 9,
+                    feNO: 4
+                }
+            },
+            reslizumab: {
+                name: "瑞利珠单抗 (Reslizumab)",
+                chineseName: "瑞利珠单抗",
+                mechanism: "抗IL-5单克隆抗体",
+                target: "IL-5",
+                indication: "≥18岁嗜酸性粒细胞性重度哮喘",
+                dosing: "静脉输注，每4周一次",
+                administration: "静脉输注",
+                scoring: {
+                    eosinophils: 10,
+                    highIgE: 3,
+                    allergicRhinitis: 4,
+                    chronicRhinosinusitis: 7,
+                    nasalPolyps: 8,
+                    eczema: 3,
+                    foodAllergy: 3,
+                    oralSteroid: 9,
+                    exacerbations: 9,
+                    feNO: 4
+                }
+            },
+            benralizumab: {
+                name: "本瑞利珠单抗 (Benralizumab)",
+                chineseName: "本瑞利珠单抗",
+                mechanism: "抗IL-5Rα单克隆抗体",
+                target: "IL-5受体",
+                indication: "≥12岁嗜酸性粒细胞性重度哮喘",
+                dosing: "皮下注射，前3次每4周一次，之后每8周一次",
+                administration: "皮下注射",
+                scoring: {
+                    eosinophils: 10,
+                    highIgE: 3,
+                    allergicRhinitis: 4,
+                    chronicRhinosinusitis: 7,
+                    nasalPolyps: 8,
+                    eczema: 3,
+                    foodAllergy: 3,
+                    oralSteroid: 10, // 对口服激素依赖效果最好
+                    exacerbations: 10,
+                    feNO: 4
+                }
+            },
+            dupilumab: {
+                name: "度普利尤单抗 (Dupilumab)",
+                chineseName: "度普利尤单抗",
+                mechanism: "抗IL-4Rα单克隆抗体（阻断IL-4和IL-13）",
+                target: "IL-4/IL-13",
+                indication: "≥6岁中重度嗜酸性粒细胞性哮喘",
+                dosing: "皮下注射，每2周一次",
+                administration: "皮下注射",
+                scoring: {
+                    eosinophils: 9,
+                    highIgE: 8,
+                    allergicRhinitis: 9,
+                    chronicRhinosinusitis: 10, // 对鼻窦炎效果好
+                    nasalPolyps: 10,          // 对鼻息肉效果好
+                    eczema: 10,               // 对特应性皮炎效果好
+                    foodAllergy: 7,
+                    oralSteroid: 8,
+                    exacerbations: 9,
+                    feNO: 8
+                }
+            }
+        };
+
+        // 计算生物制剂评分
+        function calculateScores(formData) {
+            const scores = {};
+            const reasons = {};
+
+            for (const [key, drug] of Object.entries(biologics)) {
+                scores[key] = 0;
+                reasons[key] = [];
+            }
+
+            // 嗜酸性粒细胞评分
+            const eosinophils = parseInt(formData.eosinophils) || 0;
+            if (eosinophils > 0) {
+                // 根据嗜酸性粒细胞水平按比例评分
+                const eosinophilRatio = Math.min(eosinophils / 300, 1.5); // 最高1.5倍加成
+                for (const [key, drug] of Object.entries(biologics)) {
+                    const baseScore = drug.scoring.eosinophils;
+                    const adjustedScore = Math.round(baseScore * eosinophilRatio);
+                    scores[key] += adjustedScore;
+                    if (adjustedScore >= 8) {
+                        reasons[key].push(`嗜酸性粒细胞升高(${eosinophils}/μL)，${drug.chineseName}对嗜酸性粒细胞增高的患者效果显著`);
+                    } else if (eosinophils > 150 && baseScore >= 8) {
+                        reasons[key].push(`嗜酸性粒细胞轻度升高(${eosinophils}/μL)，${drug.chineseName}可能有效`);
+                    }
+                }
+            }
+
+            // FeNO评分
+            if (formData.labResults && formData.labResults.includes('feNOelevated')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.feNO;
+                    if (drug.scoring.feNO >= 7) {
+                        reasons[key].push(`FeNO升高，${drug.chineseName}对Th2型炎症患者效果好`);
+                    }
+                }
+            }
+
+            // 高IgE评分
+            if (formData.labResults && formData.labResults.includes('highIgE')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.highIgE;
+                    if (drug.scoring.highIgE >= 8) {
+                        reasons[key].push(`总IgE升高，${drug.chineseName}靶向IgE通路`);
+                    }
+                }
+            }
+
+            // 口服激素依赖评分
+            if (formData.oralSteroidUse === 'yes') {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.oralSteroid;
+                    if (drug.scoring.oralSteroid >= 9) {
+                        reasons[key].push(`口服激素依赖，${drug.chineseName}对激素依赖患者有良好效果`);
+                    }
+                }
+            }
+
+            // 急性发作评分
+            const exacerbations = parseInt(formData.exacerbations) || 0;
+            if (exacerbations >= 2) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.exacerbations;
+                    if (drug.scoring.exacerbations >= 9) {
+                        reasons[key].push(`重度急性发作频繁，${drug.chineseName}可显著降低急性发作风险`);
+                    }
+                }
+            }
+
+            // 共病评分
+            const comorbidities = formData.comorbidities || [];
+            if (comorbidities.includes('allergicRhinitis')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.allergicRhinitis;
+                    if (drug.scoring.allergicRhinitis >= 7) {
+                        reasons[key].push(`合并过敏性鼻炎，${drug.chineseName}可同时改善鼻炎症状`);
+                    }
+                }
+            }
+            if (comorbidities.includes('chronicRhinosinusitis')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.chronicRhinosinusitis;
+                    if (drug.scoring.chronicRhinosinusitis >= 8) {
+                        reasons[key].push(`合并慢性鼻窦炎，${drug.chineseName}对鼻窦炎有改善作用`);
+                    }
+                }
+            }
+            if (comorbidities.includes('nasalPolyps')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.nasalPolyps;
+                    if (drug.scoring.nasalPolyps >= 9) {
+                        reasons[key].push(`合并鼻息肉，${drug.chineseName}对鼻息肉有显著效果`);
+                    }
+                }
+            }
+            if (comorbidities.includes('eczema')) {
+                for (const [key, drug] of Object.entries(biologics)) {
+                    scores[key] += drug.scoring.eczema;
+                    if (drug.scoring.eczema >= 8) {
+                        reasons[key].push(`合并特应性皮炎，${drug.chineseName}可同时改善皮炎症状`);
+                    }
+                }
+            }
+
+            // 既往用药排除
+            if (formData.priorBiologics && formData.priorBiologics !== 'none') {
+                scores[formData.priorBiologics] = 0;
+                reasons[formData.priorBiologics] = ['既往已使用过该药物，建议更换其他生物制剂'];
+            }
+
+            return { scores, reasons };
+        }
+
+        // 表单提交处理
+        document.getElementById('decisionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 收集表单数据
+            const formData = {
+                eosinophils: document.getElementById('eosinophils').value,
+                fev1: document.getElementById('fev1').value,
+                exacerbations: document.getElementById('exacerbations').value,
+                oralSteroidUse: document.getElementById('oralSteroidUse').value,
+                injectionPreference: document.getElementById('injectionPreference').value,
+                administrationPreference: document.getElementById('administrationPreference').value,
+                priorBiologics: document.getElementById('priorBiologics').value,
+                comorbidities: Array.from(document.querySelectorAll('input[name="comorbidities"]:checked')).map(el => el.value),
+                labResults: Array.from(document.querySelectorAll('input[name="labResults"]:checked')).map(el => el.value)
+            };
+
+            // 计算评分
+            const { scores, reasons } = calculateScores(formData);
+
+            // 排序生物制剂
+            const sortedBiologics = Object.entries(scores)
+                .sort((a, b) => b[1] - a[1]);
+
+            // 生成结果HTML
+            const resultContent = document.getElementById('resultContent');
+            let html = '';
+
+            if (sortedBiologics[0][1] === 0) {
+                html = '<div class="result-item"><p>请输入更多信息以便生成准确的决策建议。</p></div>';
+            } else {
+                // 主要推荐
+                const primary = biologics[sortedBiologics[0][0]];
+                const primaryScore = sortedBiologics[0][1];
+                const primaryReasons = reasons[sortedBiologics[0][0]].filter(r => !r.includes('既往已使用'));
+                
+                html += `
+                    <div class="result-item recommendation-primary">
+                        <h4>✅ 首选推荐 <span class="score-badge">匹配度: ${primaryScore}分</span></h4>
+                        <p><strong>${primary.name}</strong></p>
+                        <p><strong>作用机制：</strong>${primary.mechanism}</p>
+                        <p><strong>适应症：</strong>${primary.indication}</p>
+                        <p><strong>给药方案：</strong>${primary.dosing}</p>
+                        <p><strong>推荐理由：</strong></p>
+                        <ul>
+                            ${primaryReasons.length > 0 ? primaryReasons.map(r => `<li>${r}</li>`).join('') : '<li>基于患者特征综合评估</li>'}
+                        </ul>
+                    </div>
+                `;
+
+                // 次要推荐（如果有）
+                if (sortedBiologics[1] && sortedBiologics[1][1] >= primaryScore * 0.7) {
+                    const secondary = biologics[sortedBiologics[1][0]];
+                    const secondaryScore = sortedBiologics[1][1];
+                    const secondaryReasons = reasons[sortedBiologics[1][0]].filter(r => !r.includes('既往已使用'));
+                    
+                    html += `
+                        <div class="result-item recommendation-secondary">
+                            <h4>⚡ 备选方案 <span class="score-badge">匹配度: ${secondaryScore}分</span></h4>
+                            <p><strong>${secondary.name}</strong></p>
+                            <p><strong>作用机制：</strong>${secondary.mechanism}</p>
+                            <p><strong>适应症：</strong>${secondary.indication}</p>
+                            <p><strong>给药方案：</strong>${secondary.dosing}</p>
+                            <p><strong>推荐理由：</strong></p>
+                            <ul>
+                                ${secondaryReasons.length > 0 ? secondaryReasons.map(r => `<li>${r}</li>`).join('') : '<li>基于患者特征综合评估</li>'}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // 避免使用（如果有）
+                const avoided = sortedBiologics.filter(([key, score]) => score === 0);
+                if (avoided.length > 0) {
+                    html += '<div class="result-item recommendation-avoid">';
+                    html += '<h4>⚠️ 不推荐</h4>';
+                    avoided.forEach(([key, score]) => {
+                        const drug = biologics[key];
+                        html += `<p><strong>${drug.name}</strong>: ${reasons[key].join('，') || '不符合患者特征'}</p>`;
+                    });
+                    html += '</div>';
+                }
+            }
+
+            // 添加注意事项
+            html += `
+                <div class="result-item">
+                    <h4>⚕️ 临床决策要点</h4>
+                    <ul>
+                        <li>本工具仅提供参考，最终决策应结合临床实际情况</li>
+                        <li>治疗过程中应定期评估疗效和安全性</li>
+                        <li>建议治疗3-6个月后评估疗效，无效时应考虑更换药物</li>
+                        <li>生物制剂治疗应在专科医师指导下进行</li>
+                    </ul>
+                </div>
+            `;
+
+            resultContent.innerHTML = html;
+            document.getElementById('result').style.display = 'block';
+
+            // 滚动到结果区域
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('decisionForm').reset();
+            document.getElementById('result').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+
+    <footer style="text-align: center; padding: 20px; color: #666; font-size: 14px; border-top: 1px solid #e0e0e0;">
+        <p>© 2026 四川大学华西医院中西医结合慢性咳嗽与哮喘专病 | 所有权利保留</p>
+        <p style="margin-top: 5px; font-size: 12px; color: #999;">本工具仅供医疗专业人员参考使用</p>
+    </footer>
+</body>
+</html>
